@@ -90,7 +90,9 @@ nav button.on{color:var(--blue)}nav button.on span{filter:none;opacity:1}
     <div class="top"><span class="robot" data-r></span><b>Worthy</b></div>
     <h1 id="hello">Привет!</h1>
     <p class="mute" style="margin:4px 0 16px">Готов разобраться, нужна ли тебе эта покупка?</p>
+    <div id="streak" style="font-weight:800;color:var(--amber);margin-bottom:12px"></div>
     <button class="btn" onclick="startFlow()">Начать</button>
+    <div id="due" style="margin-top:16px"></div>
     <h2 style="font-size:16px;margin:20px 0 0">Популярные категории</h2>
     <div class="cats">
       <button class="cat" onclick="startFlow('Одежда')"><span>👟</span>Одежда</button>
@@ -131,9 +133,11 @@ nav button.on{color:var(--blue)}nav button.on span{filter:none;opacity:1}
         <input id="g-name" placeholder="На что копишь? (например, ПК)">
         <input id="g-target" type="number" inputmode="numeric" placeholder="Нужная сумма, ₽">
         <input id="g-saved" type="number" inputmode="numeric" placeholder="Уже накоплено, ₽">
+        <input id="g-wage" type="number" inputmode="numeric" placeholder="Сколько зарабатываешь в час, ₽ (по желанию)">
         <button class="btn" onclick="saveGoal()">Сохранить цель</button>
       </div>
     </div>
+    <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span class="mute" style="font-weight:800">Серия оценок</span><b id="streak2">0</b></div>
     <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span class="mute" style="font-weight:800">Сэкономлено на отказах</span><b id="saved-total">0 ₽</b></div>
     <div class="card quote">«Лучше подождать и купить то, что действительно порадует, чем пожалеть об импульсивной покупке.»</div>
   </section>
@@ -162,6 +166,7 @@ const fmt=n=>Number(n).toLocaleString('ru-RU')+' ₽';
 function go(n){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===n));
+  if(n==='home')renderHome();
   if(n==='history')renderHistory();
   if(n==='profile')renderProfile();
   document.querySelector('main').scrollTop=0;
@@ -187,10 +192,17 @@ const Q=[
 ];
 let st=null;
 
-function startFlow(cat){
-  st={cat:cat||'Другое',item:'',price:0,i:-1,score:0,reasons:[],hard:false,soft:false};
+const SHORT=[0,1,2,4,8,13];
+function setQs(cb){
+  const short=st.price>0&&st.price<1500;
+  st.qs=short?SHORT:Q.map((_,k)=>k);
+  if(short)bot('Сумма небольшая, поэтому спрошу покороче: '+st.qs.length+' вопросов.',cb);else cb();
+}
+function startFlow(cat,pre){
+  st={cat:cat||'Другое',item:'',price:0,i:-1,score:0,reasons:[],hard:false,soft:false,qs:[],from:pre?pre.date:null};
   $('chat').innerHTML='';$('answer').innerHTML='';
   go('chat');
+  if(pre){st.item=pre.item;st.price=pre.price||0;return bot('Вернёмся к покупке «'+pre.item+'». Отвечай честно, как чувствуешь сейчас.',()=>setQs(next))}
   bot('Что ты хочешь купить?'+(cat?` (категория: ${cat})`:''),()=>askText('Например, наушники',v=>{st.item=v;me(v);askPrice()}));
 }
 function bot(text,cb){
@@ -206,12 +218,12 @@ function askText(ph,fn,num){
   $('tb').onclick=send;$('ti').onkeydown=e=>{if(e.key==='Enter')send()};
   $('ti').focus();scroll();
 }
-function askPrice(){bot('Сколько это стоит, ₽?',()=>askText('Например, 5000',v=>{st.price=+v||0;me(fmt(st.price));next()},true))}
+function askPrice(){bot('Сколько это стоит, ₽?',()=>askText('Например, 5000',v=>{st.price=+v||0;me(fmt(st.price));setQs(next)},true))}
 function next(){
   st.i++;
-  if(st.i>=Q.length)return finish();
-  const q=Q[st.i];
-  bot(`Вопрос ${st.i+1} из ${Q.length}. ${q.t}`,()=>{
+  if(st.i>=st.qs.length)return finish();
+  const q=Q[st.qs[st.i]];
+  bot(`Вопрос ${st.i+1} из ${st.qs.length}. ${q.t}`,()=>{
     const idx=q.o.map((_,k)=>k).sort(()=>Math.random()-.5);
     $('answer').innerHTML='<div class="opts">'+idx.map(k=>`<button class="opt" data-k="${k}">${q.o[k][0]}</button>`).join('')+'</div>';
     $('answer').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
@@ -226,7 +238,7 @@ function next(){
 
 /* ---------- результат ---------- */
 function finish(){
-  const max=Q.length*4,p=st.score/max;
+  const max=st.qs.length*4,p=st.score/max;
   let k,title,sub;
   if(st.hard||p<.5){k='bad';title='В этой покупке ты не нуждаешься';sub='Сейчас это не лучший вариант, потому что:'}
   else if(p<.75||st.soft){k='warn';title='Лучше подожди с покупкой';sub='Есть сомнения, поэтому:'}
@@ -237,13 +249,15 @@ function finish(){
   if(k==='ok')advice='Можно покупать. Сравни цены в двух-трёх магазинах и бери без спешки.';
   else if(k==='warn')advice=`Отложи на 3 дня${st.price?` и не трать ${fmt(st.price)} сразу`:''}. Если желание останется, возвращайся и пройди вопросы заново.`;
   else advice=`Лучше отложить${st.price?' '+fmt(st.price):' эти деньги'}${goal&&goal.name?` на цель «${goal.name}»`:' и вернуться к идее через пару месяцев'}.${goal&&goal.target&&st.price?' После «Понятно» эта сумма добавится в твою цель.':''}`;
+  const wage=store.get('wage',0);let hrs='';
+  if(wage&&st.price){const h=st.price/wage;const t=h<1?Math.max(1,Math.round(h*60))+' мин':h<=16?(Math.round(h*10)/10)+' ч':(Math.round(h/8*10)/10)+' рабочих дней';hrs=`<div style="margin-top:8px;font-weight:800">⏱ Это примерно ${t} твоей работы</div>`}
   const icon={g:'✓',a:'!',r:'✕'};
   const srt=[...st.reasons].sort((x,y)=>x.s-y.s);
   const shown=(k==='ok'?[...srt.slice(-3).reverse(),...srt.filter(x=>x.s<=2).slice(0,1)]:[...srt.slice(0,3),srt[srt.length-1]]).filter((x,i,a)=>a.indexOf(x)===i);
   const cl=v=>v<=1?'r':v===2?'a':'g';
   const robot=ROBOT.replace('width="44" height="44"','width="64" height="64"');
   $('s-result').innerHTML=`
-   <div class="res-top ${k}"><div class="robot">${robot}</div><h2>${title}</h2><div class="mute">${esc(st.item)}${st.price?' · '+fmt(st.price):''}</div><div class="mute" style="margin-top:4px">Оценка: ${st.score} из ${max}</div></div>
+   <div class="res-top ${k}"><div class="robot">${robot}</div><h2>${title}</h2><div class="mute">${esc(st.item)}${st.price?' · '+fmt(st.price):''}</div><div class="mute" style="margin-top:4px">Оценка: ${st.score} из ${max}</div>${hrs}</div>
    <div class="mute" style="font-weight:800">${sub}</div>
    <div class="reasons card">${shown.map(r=>`<div><span class="ic ${cl(r.s)}">${icon[cl(r.s)]}</span><span>${r.t}</span></div>`).join('')}</div>
    <div class="advice ${k==='ok'?'':'warn'}" style="${k==='ok'?'':'background:var(--amber-s)'}">🌱 ${advice}</div>
@@ -252,10 +266,16 @@ function finish(){
   go('result');
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
 }
+function addSaved(price){
+  const g=store.get('goal',null);
+  if(g&&g.target){g.saved=Math.min(g.target,(+g.saved||0)+price);store.set('goal',g);return true}
+  return false;
+}
 function saveResult(status){
   const h=store.get('history',[]);
   let saved=false;
-  if(status==='Не стоит'&&st.price){const g=store.get('goal',null);if(g&&g.target){g.saved=Math.min(g.target,(+g.saved||0)+st.price);store.set('goal',g);saved=true}}
+  if(st.from)h.forEach(x=>{if(x.date===st.from)x.done=true});
+  if(status==='Не стоит'&&st.price)saved=addSaved(st.price);
   h.unshift({item:st.item,price:st.price,cat:st.cat,status,saved,date:new Date().toISOString()});
   store.set('history',h.slice(0,100));
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
@@ -267,18 +287,40 @@ let filter='Все';
 const CATE={'Одежда':'👟','Техника':'💻','Для дома':'🏠','Развлечения':'🎮','Другое':'🛍️'};
 function renderHistory(){
   $('tabs').innerHTML=['Все','Стоит','Отложено','Не стоит'].map(t=>`<button class="tab ${t===filter?'on':''}" onclick="filter='${t}';renderHistory()">${t}</button>`).join('');
-  const h=store.get('history',[]).filter(x=>filter==='Все'||x.status===filter);
+  const h=store.get('history',[]).filter(x=>!x.done&&(filter==='Все'||x.status===filter));
   const cls={'Стоит':'ok','Отложено':'warn','Не стоит':'bad'};
   $('hlist').innerHTML=h.length?h.map(x=>{
     const d=new Date(x.date).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
     return `<div class="row"><div class="e">${CATE[x.cat]||'🛍️'}</div><div class="t">${esc(x.item)}<small>${d}${x.price?' · '+fmt(x.price):''}${x.saved?' · в копилку':''}</small></div><span class="badge ${cls[x.status]} ${cls[x.status]}">${x.status}</span></div>`}).join('')
    :'<div class="empty">Пока пусто. Пройди первую оценку, и она появится здесь.</div>';
 }
+function dayw(n){return n%10===1&&n%100!==11?'день':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'дня':'дней'}
+function streak(){
+  const key=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+  const days=new Set(store.get('history',[]).map(x=>key(new Date(x.date))));
+  const c=new Date();if(!days.has(key(c)))c.setDate(c.getDate()-1);
+  let n=0;while(days.has(key(c))){n++;c.setDate(c.getDate()-1)}
+  return n;
+}
+function renderHome(){
+  const now=Date.now();
+  const due=store.get('history',[]).filter(x=>x.status==='Отложено'&&!x.done&&now-new Date(x.date)>3*864e5);
+  $('due').innerHTML=due.length?'<div class="card" style="margin-bottom:12px"><b>⏳ Пора вернуться</b><div class="mute" style="margin:4px 0 8px">Эти покупки ты откладывал(а) больше 3 дней назад</div>'+due.map(x=>`<div class="row"><div class="e">${CATE[x.cat]||'🛍️'}</div><div class="t">${esc(x.item)}<small>${x.price?fmt(x.price):''}</small></div><button class="badge" style="border:0;cursor:pointer;background:var(--green-s);color:var(--green)" onclick="redo('${x.date}')">Заново</button><button class="badge" style="border:0;cursor:pointer;background:var(--red-s);color:var(--red)" onclick="drop('${x.date}')">Не надо</button></div>`).join('')+'</div>':'';
+  const n=streak();$('streak').textContent=n?'🔥 Серия оценок: '+n+' '+dayw(n):'';
+}
+function redo(date){const x=store.get('history',[]).find(y=>y.date===date);if(x)startFlow(x.cat,x)}
+function drop(date){
+  const h=store.get('history',[]),x=h.find(y=>y.date===date);
+  if(x){x.status='Не стоит';if(x.price)x.saved=addSaved(x.price);store.set('history',h)}
+  renderHome();
+}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ---------- профиль ---------- */
 function renderProfile(){
   const g=store.get('goal',null);
+  $('streak2').textContent=streak()+' '+dayw(streak());
+  $('g-wage').value=store.get('wage','')||'';
   $('saved-total').textContent=fmt(store.get('history',[]).filter(x=>x.status==='Не стоит').reduce((a,x)=>a+(+x.price||0),0));
   if(g&&g.target){
     const p=Math.min(100,Math.round(g.saved/g.target*100));
@@ -288,11 +330,13 @@ function renderProfile(){
   }
 }
 function saveGoal(){
+  const w=+$('g-wage').value;if(w>0)store.set('wage',w);
   const name=$('g-name').value.trim(),target=+$('g-target').value,saved=+$('g-saved').value||0;
   if(!name||!target)return;
   store.set('goal',{name,target,saved});renderProfile();
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
 }
+renderHome();
 </script>
 </body>
 </html>
