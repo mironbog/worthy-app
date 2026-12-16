@@ -1,410 +1,232 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta charset="utf-8">
 <title>Worthy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F3F7FF;--card:#fff;--ink:#0F1B4D;--mute:#7A86A8;--blue:#2F6FED;--blue-s:#E6EEFF;--green:#22A96B;--green-s:#E3F7EC;--red:#E5484D;--red-s:#FDE8E9;--amber:#D98A00;--amber-s:#FFF1D6;--line:#E3E9F6}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
-#app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;padding-top:env(safe-area-inset-top,0)}
-main{flex:1;overflow-y:auto;padding:16px 16px 24px}
-.screen{display:none}.screen.on{display:block}
-h1{font-size:26px;font-weight:900}h2{font-size:20px;font-weight:900}
-.mute{color:var(--mute);font-size:14px;font-weight:600}
-.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 2px 12px rgba(30,60,140,.07)}
-.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font:800 16px 'Nunito',sans-serif;background:var(--blue);color:#fff;cursor:pointer;transition:transform .1s}
-.btn:active{transform:scale(.98)}
-.btn.ghost{background:none;color:var(--blue);font-size:14px;padding:12px}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.top b{font-size:22px;font-weight:900}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
-.cat{background:var(--card);border:0;border-radius:18px;padding:16px 8px;font:800 14px 'Nunito',sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 2px 12px rgba(30,60,140,.07);cursor:pointer}
-.cat span{font-size:28px}
-.tip{display:flex;gap:12px;background:var(--blue-s);align-items:center;font-size:14px;font-weight:700}
-.tip span{font-size:26px}
-/* chat */
-.chat-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.back{border:0;background:var(--card);width:36px;height:36px;border-radius:12px;font-size:18px;color:var(--ink);cursor:pointer}
-#chat{display:flex;flex-direction:column;gap:10px;padding-bottom:10px}
-.msg{max-width:84%;padding:12px 14px;border-radius:18px;font-size:15px;font-weight:700;line-height:1.35;animation:pop .2s ease}
-.msg.bot{background:var(--card);border-bottom-left-radius:6px;box-shadow:0 2px 10px rgba(30,60,140,.06)}
-.msg.me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
-.dots{display:flex;gap:4px;padding:14px}.dots i{width:7px;height:7px;border-radius:50%;background:#B9C4E2;animation:b 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
-@keyframes b{50%{transform:translateY(-4px)}}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
-.opts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
-.opt{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font:700 14px 'Nunito',sans-serif;color:var(--ink);text-align:left;cursor:pointer}
-.opt:active{background:var(--blue-s);border-color:var(--blue)}
-.inp{display:flex;gap:8px;margin-top:4px}
-.inp input{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:700 15px 'Nunito',sans-serif;background:var(--card);color:var(--ink);outline:none}
-.inp input:focus{border-color:var(--blue)}
-.inp button{width:46px;border:0;border-radius:50%;background:var(--blue);color:#fff;font-size:18px;cursor:pointer}
-/* result */
-.res-top{text-align:center;border-radius:20px;padding:18px 14px;margin-bottom:12px}
-.res-top .robot{margin:0 auto 6px}
-.res-top h2{margin-bottom:2px}
-.ok{background:var(--green-s)}.warn{background:var(--amber-s)}.bad{background:var(--red-s)}
-.reasons{display:flex;flex-direction:column;gap:10px;margin:12px 0}
-.reasons div{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:700}
-.ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}
-.ic.g{background:var(--green)}.ic.a{background:var(--amber)}.ic.r{background:var(--red)}
-.advice{background:var(--green-s);border-radius:16px;padding:14px;font-size:14px;font-weight:700;margin-bottom:14px}
-/* history */
-.tabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto}
-.tab{border:0;border-radius:20px;padding:7px 14px;font:800 13px 'Nunito',sans-serif;background:var(--card);color:var(--mute);cursor:pointer;white-space:nowrap}
-.tab.on{background:var(--blue);color:#fff}
-.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}
-.row .e{font-size:24px;width:38px;text-align:center}
-.row .t{flex:1;font-weight:800;font-size:15px}
-.row small{display:block;color:var(--mute);font-weight:600;font-size:12px}
-.badge{border-radius:10px;padding:5px 10px;font-size:12px;font-weight:800}
-.badge.ok{color:var(--green)}.badge.warn{color:var(--amber)}.badge.bad{color:var(--red)}
-.empty{text-align:center;padding:30px 10px;color:var(--mute);font-weight:700}
-/* profile */
-.prof{text-align:center;margin-bottom:14px}.prof .robot{margin:0 auto 6px}
-.ring{--p:0;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--blue-s) 0);display:grid;place-items:center;flex:none}
-.ring b{width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--blue)}
-.goal{display:flex;gap:14px;align-items:center}
-.goal .info{flex:1;font-weight:800}
-.bar{height:6px;border-radius:4px;background:var(--blue-s);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
-.form{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.form input{border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:700 14px 'Nunito',sans-serif;background:var(--card);color:var(--ink);outline:none}
-.quote{margin-top:12px;background:var(--blue-s);font-size:13px;font-weight:700}
-/* nav */
-nav{display:flex;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0));box-shadow:0 -2px 14px rgba(30,60,140,.08)}
-nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:800 11px 'Nunito',sans-serif;color:var(--mute);cursor:pointer}
-nav button span{font-size:22px;filter:grayscale(1);opacity:.7}
-nav button.on{color:var(--blue)}nav button.on span{filter:none;opacity:1}
-[data-theme=dark]{--bg:#0E1424;--card:#182036;--ink:#EAF0FF;--mute:#93A0C4;--blue:#4C86FF;--blue-s:#1E2B52;--green:#35C985;--green-s:#143528;--red:#FF6B70;--red-s:#3A1D22;--amber:#F0A92B;--amber-s:#3A2E12;--line:#2A3558}
-[data-theme=dark] .robot svg{filter:brightness(1.7) saturate(1.2)}
-[data-theme=dark] .dots i{background:#4A5A8A}
-[data-theme=dark] .card,[data-theme=dark] .cat,[data-theme=dark] .msg.bot{box-shadow:none}
+:root{--bg:#e4e7ee;--card:#f1f3f8;--ink:#141824;--mut:#626a7d;--acc:#2f3bff;--hl:#f3e45c;--ok:#17874a;--wait:#b07a00;--no:#d2302f;--line:#141824;--g1:#a9d6ff;--g2:#2f3bff;--g3:#9b2fff}
+[data-theme=dark]{--bg:#0e1118;--card:#171b25;--ink:#e7eaf2;--mut:#8a92a6;--acc:#8b94ff;--hl:#e8d94f;--ok:#4cc582;--wait:#e0aa2e;--no:#ff6b66;--line:#e7eaf2;--g1:#6fb7ff;--g2:#6a74ff;--g3:#c06bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Golos Text',system-ui,sans-serif;font-size:16px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;z-index:5;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+#app{max-width:480px;margin:0 auto;padding:20px 18px 96px}
+h1,h2,.d{font-family:'Unbounded','Golos Text',sans-serif;font-weight:700;letter-spacing:-.01em;margin:0}
+h1{font-size:26px;line-height:1.15}
+h2{font-size:19px;line-height:1.25}
+p{margin:0 0 12px}
+.mut{color:var(--mut);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:18px 0 6px}
+input[type=text],input[type=number]{width:100%;padding:12px;border:2px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:10px 14px;border:2px solid var(--line);border-radius:4px;background:transparent;font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg)}
+.go{width:100%;margin-top:26px;padding:15px;border:2px solid var(--line);border-radius:4px;background:var(--acc);color:#fff;font-weight:600;font-size:16px;box-shadow:4px 4px 0 var(--line)}
+.go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+.go.alt{background:transparent;color:var(--ink)}
+.go[disabled]{opacity:.4}
+.gender{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.gender button{padding:22px 10px;border:2px solid var(--line);border-radius:4px;background:var(--card);font-family:'Unbounded',sans-serif;font-weight:500;font-size:15px}
+.gender button.on{background:var(--ink);color:var(--bg)}
+.bar{height:6px;background:var(--card);border:1px solid var(--line);margin:4px 0 26px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.q{font-size:21px;line-height:1.3;font-weight:600;min-height:112px;margin:0 0 18px}
+.val{font-family:'Unbounded',sans-serif;font-weight:500;font-size:17px;text-align:center;margin-bottom:14px;min-height:26px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:linear-gradient(to right,var(--g1),var(--g2) 60%,var(--g3));border:2px solid var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:8px;background:linear-gradient(to right,var(--g1),var(--g2) 60%,var(--g3));border:2px solid var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-13px;background:var(--ink);border:3px solid var(--bg);outline:2px solid var(--line);border-radius:50%}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;background:var(--ink);border:3px solid var(--bg);border-radius:50%}
+.ends{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:4px}
+.stamp{display:inline-block;border:4px solid currentColor;padding:6px 16px;transform:rotate(-4deg);font-family:'Unbounded',sans-serif;font-weight:700;font-size:28px;margin:8px 0 18px}
+.slip{background:var(--card);border:2px solid var(--line);padding:18px;border-radius:4px}
+.dash{border:0;border-top:2px dashed var(--mut);margin:14px 0}
+.li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--mut)}
+.li b{font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;padding:16px 4px;border:0;background:none;font-weight:500;color:var(--mut)}
+nav button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -4px 0 var(--acc)}
+.v-buy{color:var(--ok)}.v-wait{color:var(--wait)}.v-no{color:var(--no)}
 </style>
 </head>
 <body>
-<div id="app">
-<main>
-  <!-- 1 Главная -->
-  <section class="screen on" id="s-home">
-    <div class="top"><span class="robot" data-r></span><b>Worthy</b></div>
-    <h1 id="hello">Привет!</h1>
-    <p class="mute" style="margin:4px 0 16px">Готов разобраться, нужна ли тебе эта покупка?</p>
-    <div id="streak" style="font-weight:800;color:var(--amber);margin-bottom:12px"></div>
-    <div id="due" style="margin-top:16px"></div>
-    <h2 style="font-size:16px;margin:8px 0 0">Выбери категорию</h2>
-    <div class="cats">
-      <button class="cat" onclick="startFlow('Одежда')"><span>👟</span>Одежда</button>
-      <button class="cat" onclick="startFlow('Техника')"><span>💻</span>Техника</button>
-      <button class="cat" onclick="startFlow('Для дома')"><span>🏠</span>Для дома</button>
-      <button class="cat" onclick="startFlow('Развлечения')"><span>🎮</span>Развлечения</button>
-      <button class="cat" onclick="startFlow('Еда')"><span>🍔</span>Еда</button>
-      <button class="cat" onclick="startFlow('Другое')"><span>🛍️</span>Другое</button>
-    </div>
-    <div class="card tip"><span>💡</span><div>Помни: лучшая покупка — это та, от которой ты действительно будешь рад.</div></div>
-  </section>
-
-  <!-- 2 Вопросы -->
-  <section class="screen" id="s-chat">
-    <div class="chat-head"><button class="back" onclick="go('home')">‹</button><span class="robot" data-r></span><b style="font-size:18px">Worthy</b></div>
-    <div id="chat"></div>
-    <div id="answer"></div>
-  </section>
-
-  <!-- 3 Результат -->
-  <section class="screen" id="s-result"></section>
-
-  <!-- 4 История -->
-  <section class="screen" id="s-history">
-    <h1>История</h1>
-    <div class="tabs" id="tabs"></div>
-    <div class="card" id="hlist"></div>
-  </section>
-
-  <!-- 5 Профиль -->
-  <section class="screen" id="s-profile">
-    <div class="prof"><span class="robot" data-r></span><h2 id="pname">Гость</h2><div class="mute">Осознанный покупатель 👑</div></div>
-    <div class="card">
-      <div class="mute" style="font-weight:800">Твоя цель</div>
-      <div class="goal" style="margin-top:10px">
-        <div class="ring" id="ring"><b id="pct">0%</b></div>
-        <div class="info"><div id="gname">Цель не задана</div><div class="mute" id="gsum"></div><div class="bar"><i id="gbar" style="width:0"></i></div></div>
-      </div>
-      <div class="form">
-        <input id="g-name" placeholder="На что копишь? (например, ПК)">
-        <input id="g-target" type="number" inputmode="numeric" placeholder="Нужная сумма, ₽">
-        <input id="g-saved" type="number" inputmode="numeric" placeholder="Уже накоплено, ₽">
-        <input id="g-wage" type="number" inputmode="numeric" placeholder="Сколько зарабатываешь в час, ₽ (по желанию)">
-        <button class="btn" onclick="saveGoal()">Сохранить цель</button>
-      </div>
-    </div>
-    <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span class="mute" style="font-weight:800">Тема оформления</span><button class="tab on" id="theme-btn" onclick="toggleTheme()">☀️ Дневная</button></div>
-    <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span class="mute" style="font-weight:800">Серия оценок</span><b id="streak2">0</b></div>
-    <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span class="mute" style="font-weight:800">Сэкономлено на отказах</span><b id="saved-total">0 ₽</b></div>
-    <div class="card quote">«Лучше подождать и купить то, что действительно порадует, чем пожалеть об импульсивной покупке.»</div>
-  </section>
-</main>
-<nav>
-  <button data-n="home" class="on" onclick="go('home')"><span>🏠</span>Главная</button>
-  <button data-n="history" onclick="go('history')"><span>🕘</span>История</button>
-  <button data-n="profile" onclick="go('profile')"><span>👤</span>Профиль</button>
-</nav>
-</div>
-
+<div id="app"></div>
+<nav id="nav"></nav>
 <script>
 const tg=window.Telegram&&Telegram.WebApp;
-if(tg){tg.ready();tg.expand();}
-const user=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{};
-const NAME=user.first_name||'Гость';
-const ROBOT=`<svg width="44" height="44" viewBox="0 0 44 44"><rect x="3" y="14" width="5" height="12" rx="2.5" fill="#2BB673"/><rect x="36" y="14" width="5" height="12" rx="2.5" fill="#2BB673"/><rect x="7" y="8" width="30" height="27" rx="12" fill="#0F1B4D"/><rect x="11" y="13" width="22" height="16" rx="8" fill="#16276B"/><circle cx="17" cy="20" r="2.4" fill="#7FB0FF"/><circle cx="27" cy="20" r="2.4" fill="#7FB0FF"/><path d="M18 25q4 3 8 0" stroke="#7FB0FF" stroke-width="2" fill="none" stroke-linecap="round"/><line x1="22" y1="8" x2="22" y2="3" stroke="#0F1B4D" stroke-width="2"/><circle cx="22" cy="3" r="2" fill="#2F6FED"/></svg>`;
-document.querySelectorAll('[data-r]').forEach(e=>e.innerHTML=ROBOT);
-document.getElementById('hello').textContent='Привет, '+NAME+'!';
-document.getElementById('pname').textContent=NAME;
+try{tg&&(tg.ready(),tg.expand())}catch(e){}
+const KEY='worthy2';
+const def={g:'',goal:0,rate:0,hist:[],theme:''};
+let S=def;
+try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=s=>s.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,a,b)=>S.g==='f'?b:a);
+const money=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+const LAB=['Совсем нет','Скорее нет','Сложно сказать','Скорее да','Точно да'];
 
-const $=id=>document.getElementById(id);
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const fmt=n=>Number(n).toLocaleString('ru-RU')+' ₽';
-
-function go(n){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===n));
-  if(n==='home')renderHome();
-  if(n==='history')renderHistory();
-  if(n==='profile')renderProfile();
-  document.querySelector('main').scrollTop=0;
-}
-
-/* ---------- вопросы ---------- */
-const Q=[
- {t:'Зачем тебе это нужно?',r:['Реальной потребности за покупкой не видно.','Польза есть, но это скорее желание, чем необходимость.','У покупки есть понятная и реальная польза.'],o:[['Решает реальную проблему',4],['Заметно улучшит повседневную жизнь',3],['Для хобби или удовольствия',2],['Хочу порадовать себя',1],['Просто захотелось',0]]},
- {t:'Как давно ты этого хочешь?',r:['Желание появилось только что: похоже на импульс.','Желание ещё не проверено временем.','Желание держится давно и не проходит.'],o:[['Больше 3 месяцев',4],['От 1 до 3 месяцев',3],['2–4 недели',2],['Несколько дней',1],['Увидел(а) сегодня',0]]},
- {t:'Есть ли у тебя что-то похожее?',r:['У тебя уже есть похожая вещь, и она подходит.','Замена нужна не срочно: старая вещь ещё служит.','Подходящей вещи у тебя сейчас нет.'],o:[['Нет ничего похожего',4],['Есть, но сломано',3],['Есть, но сильно устарело',2],['Есть, но хочу новее или лучше',1],['Есть несколько таких же',0]]},
- {t:'Откуда возьмутся деньги?',hard:1,r:['Покупка выходит за рамки твоего бюджета.','Придётся урезать другие траты.','Деньги есть, бюджет не пострадает.'],o:[['Из накоплений, без ущерба',4],['Из свободных денег этого месяца',3],['Придётся урезать другие траты',2],['Придётся сильно экономить',1],['Нужен долг, кредит или рассрочка',0]]},
- {t:'Что ты чувствуешь прямо сейчас?',soft:1,r:['Желание могло возникнуть из-за настроения.','Эмоции немного влияют на решение.','Решение принято спокойно, без спешки.'],o:[['Спокоен, всё обдумал(а)',4],['Скорее спокоен',3],['Хочу немного побаловать себя',2],['Скука, усталость или стресс',1],['Хочу поднять себе настроение',0]]},
- {t:'Влияет ли скидка или срочность?',soft:1,r:['Скидка и срочность давят на решение.','Скидка отчасти подогревает желание.','Цена и сроки не давят на решение.'],o:[['Цена обычная, я не спешу',4],['Скидка есть, но купил(а) бы и так',3],['Скидка повлияла на желание',2],['Боюсь упустить акцию',1],['Куплю только из-за скидки',0]]},
- {t:'Купил(а) бы по полной цене?',r:['По полной цене ты бы это не купил(а).','Ты сомневаешься, что это стоит полной цены.','Ты готов(а) заплатить полную цену.'],o:[['Да, без сомнений',4],['Да, но поискал(а) бы дешевле',3],['Скорее да',2],['Скорее нет',1],['Точно нет',0]]},
- {t:'Как часто будешь этим пользоваться?',r:['Вероятно, вещь будет лежать без дела.','Пользоваться будешь нечасто.','Ты будешь пользоваться этим регулярно.'],o:[['Каждый день',4],['Несколько раз в неделю',3],['Раз в неделю или реже',2],['Пару раз в месяц',1],['Скорее всего, почти никогда',0]]},
- {t:'Смог(ла) бы подождать 3 дня?',r:['Ждать тяжело: это признак импульса.','Ждать непросто, проверь себя ещё раз.','Ты спокойно можешь подождать.'],o:[['Без проблем, желание останется',4],['Да, смогу',3],['Тяжело, но смогу',2],['Очень хочется прямо сейчас',1],['Не могу ждать',0]]},
- {t:'Сравнивал(а) варианты?',r:['Ты почти ничего не сравнивал(а).','Выбор сделан по небольшой информации.','Ты изучил(а) варианты и отзывы.'],o:[['Сравнил(а) несколько вариантов и отзывы',4],['Посмотрел(а) пару вариантов',3],['Только один вариант и обзор',2],['Видел(а) только рекламу',1],['Ничего не сравнивал(а)',0]]},
- {t:'Влияют ли на тебя другие люди или тренды?',soft:1,r:['Решение сильно зависит от мнения и трендов.','Тренды частично влияют на твоё желание.','Это твоё собственное решение.'],o:[['Нет, это моё решение',4],['Вдохновили, но мне правда нужно',3],['Частично из-за тренда',2],['Многие купили, и я хочу',1],['Хочу произвести впечатление',0]]},
- {t:'Как покупка связана с твоей целью накопить?',r:['Покупка сорвёт твои планы накоплений.','Покупка отодвигает твою цель.','Покупка не мешает твоим целям.'],o:[['Это и есть моя цель',4],['Никак не мешает целям',3],['Немного отодвинет цель',2],['Заметно отодвинет цель',1],['Полностью сорвёт планы',0]]},
- {t:'Какую часть свободных денег это съест?',hard:1,r:['Покупка слишком большая для твоих свободных денег.','Это ощутимая часть твоих свободных денег.','Сумма небольшая относительно твоих денег.'],o:[['Меньше 5%',4],['5–15%',3],['15–30%',2],['30–60%',1],['Больше 60%',0]]},
- {t:'Будешь ли рад(а) этому через полгода?',r:['Скорее всего, ты забудешь о покупке.','Нет уверенности, что покупка порадует надолго.','Ты уверен(а), что покупка порадует надолго.'],o:[['Уверен(а), что буду рад(а)',4],['Скорее да',3],['Не знаю',2],['Скорее нет',1],['Скорее всего забуду про неё',0]]},
- {t:'Смог(ла) бы объяснить покупку другу?',r:['Ты бы не стал(а) рассказывать об этой покупке.','Объяснить покупку тебе было бы непросто.','Ты легко объяснишь, зачем тебе эта вещь.'],o:[['Легко, назову причины',4],['Да, но подумаю',3],['С трудом',2],['Пришлось бы оправдываться',1],['Не стал(а) бы рассказывать',0]]}
+/* flag: money = без денег не покупаем; imp = импульс, максимум «отложить» */
+const BASE=[
+ {id:'imp',t:'Я {хотел|хотела} эту вещь ещё 2 недели назад, а не только сегодня.',f:'imp',br:[{w:'low',t:'Я {готов|готова} подождать 3 дня и потом заново решить, хочу ли это.'}]},
+ {id:'need',t:'Эта вещь мне нужна, а не просто «захотелось».',br:[{w:'high',t:'Я могу назвать, что именно буду делать с этой вещью на этой неделе.'},{w:'low',t:'Если не куплю, моя жизнь не станет заметно хуже.',rev:0}]},
+ {id:'money',t:'Деньги на неё есть. Не придётся занимать или отказываться от еды и проезда.',f:'money',br:[{w:'low',t:'Я могу накопить эту сумму за 1–2 месяца, не отказывая себе в нужном.'}]},
+ {t:'Если бы не было скидки, я бы всё равно её купил{|а}.'},
+ {t:'Я понимаю, чем она лучше того, что у меня уже есть.'},
+ {id:'cmp',t:'Я {посмотрел|посмотрела} хотя бы 2–3 похожих варианта.',br:[{w:'low',t:'Я {готов|готова} потратить час и сравнить варианты перед покупкой.'}]},
+ {id:'use',t:'Я буду пользоваться ею хотя бы раз в неделю.',br:[{w:'low',t:'Если вещь будет пылиться, я смогу легко её продать или вернуть.'}]},
+ {t:'Мне её никто не навязывал: ни реклама, ни друзья, ни блогеры.'},
+ {t:'Через месяц я точно не пожалею о покупке.'},
+ {id:'mood',t:'Я покупаю не для того, чтобы поднять себе настроение.',br:[{w:'low',t:'Другие способы поднять настроение (прогулка, друзья, игра) я уже {попробовал|попробовала} сегодня.'}]},
+ {t:'Если подождать неделю, ничего страшного не случится.',f:'imp',rev:0},
+ {t:'Цена кажется мне честной за то, что я получаю.'}
 ];
-let st=null;
-
-const q=(t,r,o,f)=>Object.assign({t,r,o:o.map((x,i)=>[x,4-i])},f||{});
 const CAT={
-'Одежда':[
- q('Сколько раз ты это наденешь?',['Вещь вряд ли будет часто в деле.','Носить будешь не слишком часто.','Вещь будет в постоянной носке.'],['Больше 30 раз','10–30 раз','5–10 раз','1–4 раза','Скорее ни разу']),
- q('Сочетается ли это с твоим гардеробом?',['Не понятно, с чем это носить.','Сочетается лишь с парой вещей.','Вещь хорошо впишется в твой гардероб.'],['Подходит минимум к 5 вещам','Подходит к 3–4 вещам','Подходит к 1–2 вещам','Нужен целый новый образ','Не знаю, с чем носить']),
- q('Ты примерял(а) или знаешь точный размер?',['Размер под вопросом: высокий риск возврата.','Размер проверен не до конца.','Размер точно подходит.'],['Примерил(а), сидит идеально','Примерил(а), сидит нормально','Выбрал(а) по таблице размеров','Беру наугад','Знаю, что размер не мой'],{soft:1}),
- q('Что с качеством?',['Качество вызывает сомнения.','Качество проверено не до конца.','Качество ты проверил(а).'],['Проверил(а) ткань, швы и отзывы','Читал(а) отзывы о качестве','Судил(а) только по фото','Беру ради бренда','Явно дешёвое качество']),
- q('Сколько у тебя похожих вещей?',['У тебя уже есть много похожих вещей.','Похожая вещь у тебя уже есть.','Такой вещи в гардеробе нет.'],['Таких нет','Одна, и она изношена','Одна, и она ещё хороша','Две-три похожих','Целая коллекция']),
- q('Почему тебе хочется именно эту вещь?',['Желание больше от картинки, чем от нужды.','Вещь скорее для настроения, чем по нужде.','У вещи есть понятная причина.'],['Нужна по сезону или погоде','Заменяет изношенное','Дополняет образ','Увидел(а) на других','Красиво на картинке'])
-],
-'Техника':[
- q('Какую задачу решает эта техника?',['Задача непонятна: скорее хочется новинку.','Задача есть, но не срочная.','Техника решает реальную задачу.'],['Нужна для работы или учёбы','Старая не тянет','Хочу удобнее','Хочу новее','Хочу новинку']),
- q('Что со старым устройством?',['Старое устройство ещё отлично работает.','Старое устройство ещё справляется.','Старое устройство своё отслужило.'],['Не работает','Работает плохо','Работает, но медленно','Работает нормально','Работает отлично']),
- q('Нужны ли тебе новые функции?',['Новые функции тебе почти не пригодятся.','Часть функций тебе пригодится.','Новые функции тебе действительно нужны.'],['Без них никак','Нужны некоторые','Пригодятся изредка','Не пользуюсь такими','Не знаю, зачем они']),
- q('Как ты выбирал(а) модель?',['Модель выбрана почти без сравнения.','Сравнение было поверхностным.','Ты сравнил(а) модели и отзывы.'],['Сравнил(а) характеристики и отзывы','Смотрел(а) обзоры','Выбрал(а) по цене','Выбрал(а) по бренду','Выбрал(а) по рекламе']),
- q('Что с гарантией и сервисом?',['Гарантия и сервис под вопросом.','Гарантия есть, но не идеальная.','Гарантия и сервис в порядке.'],['Гарантия и сервис рядом','Есть гарантия','Гарантия короткая','Гарантии не будет','Не проверял(а)']),
- q('Не лучше ли подождать скидку или новую модель?',['Скоро можно купить заметно выгоднее.','Возможно, стоит чуть подождать.','Ждать нет смысла: покупка нужна сейчас.'],['Ждать нельзя, нужно сейчас','Ждать нет смысла','Скоро выйдет новая модель','Скоро будет скидка','Знаю, что скоро подешевеет'])
-],
-'Для дома':[
- q('Какую проблему решает эта вещь?',['Это скорее украшение, чем решение проблемы.','Вещь сделает дом удобнее, но без неё можно жить.','Вещь решает реальную бытовую проблему.'],['Без неё сложно жить','Заметно облегчит быт','Сделает уютнее','Просто красиво','Увидел(а) в соцсетях']),
- q('Есть ли для неё место?',['Места для вещи почти нет.','Придётся что-то переставлять.','Место для вещи продумано.'],['Место есть, продумано','Найдётся без проблем','Придётся переставлять','Места почти нет','Негде хранить']),
- q('Ты замерил(а) и проверил(а), что подойдёт?',['Подойдёт ли вещь, не проверено.','Проверено лишь на глаз.','Размеры и совместимость проверены.'],['Замерил(а) и проверил(а)','Прикинул(а) на глаз','Смотрел(а) только фото','Не проверял(а)','Не уверен(а), что подойдёт'],{soft:1}),
- q('Как часто ты будешь этим пользоваться?',['Вещь рискует пылиться без дела.','Пользоваться будешь нечасто.','Вещь будет в постоянной работе.'],['Каждый день','Несколько раз в неделю','Раз в неделю','Редко','Почти никогда']),
- q('Что скажут те, кто живёт с тобой?',['Домашние против этой покупки.','С домашними покупка не обсуждалась.','С домашними всё согласовано.'],['Все согласны','Обсудил(а), возражений нет','Покупка только для меня','Не обсуждал(а)','Домашние против']),
- q('Как долго это прослужит?',['Вещь прослужит недолго.','Срок службы средний.','Вещь прослужит много лет.'],['Много лет','Несколько лет','Около года','Хрупкая вещь','Почти одноразовая'])
-],
-'Развлечения':[
- q('Сколько времени в неделю ты на это потратишь?',['На это у тебя почти не будет времени.','Времени на это будет немного.','Ты реально будешь этим заниматься.'],['10 часов и больше','5–10 часов','2–5 часов','Меньше 2 часов','Один раз и всё']),
- q('Много ли у тебя непройденного или непросмотренного?',['У тебя уже полно непройденного.','У тебя есть что пройти и без покупки.','Ты уже освоил(а) то, что было.'],['Всё уже пройдено','Почти всё пройдено','Пара вещей осталась','Много осталось','Полно непройденного']),
- q('Есть ли выгодная альтернатива?',['Есть бесплатный или более дешёвый вариант.','Есть вариант выгоднее, например подписка.','Лучшего варианта по цене нет.'],['Это единственный вариант','Другие варианты хуже','Есть подписка выгоднее','Есть дешевле','Есть бесплатный аналог']),
- q('С кем ты будешь этим пользоваться?',['Покупка скорее ради моды, чем ради удовольствия.','Компания пока под вопросом.','Ты знаешь, с кем будешь этим наслаждаться.'],['Играю с друзьями','Есть компания','Один/одна, но люблю','Не знаю с кем','Просто модно']),
- q('Не придётся ли доплачивать потом?',['Покупка затянет в дополнительные траты.','Возможны небольшие доплаты.','Дополнительных трат не будет.'],['Одна цена, без доплат','Покупка один раз','Небольшие доплаты','Много внутренних покупок','Затягивает платить снова']),
- q('Для чего ты хочешь это сейчас?',['Ты пытаешься уйти от дел или проблем.','Покупка скорее спасает от скуки.','Это настоящий отдых для тебя.'],['Это отдых, который нужен','Приятный способ отдохнуть','Скучно, хочу занять себя','Хочу убежать от дел','Убегаю от проблем'],{soft:1})
-]};
-const FOOD=[
- q('Насколько ты голоден(на) прямо сейчас?',['Голода почти нет: это скорее желание перекусить.','Голод умеренный.','Ты действительно голоден(на).'],['Очень голоден(на)','Хочу есть','Немного','Скорее просто потянуло','Совсем не голоден(на)'],{soft:1}),
- q('Что у тебя дома из еды?',['Дома есть нормальная еда.','Дома кое-что есть.','Дома еды почти нет.'],['Дома пусто','Есть мало','Нужно дополнить','Есть нормальная еда','Холодильник полон']),
- q('Сколько это стоит по сравнению с готовкой дома?',['Покупка заметно дороже домашней еды.','Покупка дороже домашней еды.','Покупка не дороже домашней еды.'],['Дешевле, чем готовить','Столько же','Чуть дороже','Заметно дороже','В 2–3 раза дороже']),
- q('Как часто ты уже покупаешь готовую еду?',['Готовая еда уже стала у тебя привычкой.','Готовую еду ты берёшь довольно часто.','Готовую еду ты берёшь редко.'],['Редко, раз в неделю','Пару раз в неделю','3–4 раза в неделю','Почти каждый день','Несколько раз в день']),
- q('Почему тебе хочется этого сейчас?',['Желание вызвано настроением, а не голодом.','Это скорее порадовать себя.','У покупки есть понятная причина.'],['Нужна нормальная еда','Нет времени готовить','Хочу вкусно с компанией','Хочу порадовать себя','Скука, стресс или тоска'],{soft:1}),
- q('Что с твоим бюджетом на еду в этом месяце?',['Бюджет на еду уже превышен.','Ты близко к лимиту на еду.','Бюджет на еду в порядке.'],['Потрачено меньше плана','Всё по плану','Немного выше плана','Заметно выше плана','Бюджет уже пробит'],{hard:1}),
- q('Как это вписывается в твои цели и здоровье?',['Покупка не вписывается в твои цели.','Покупка вписывается не полностью.','Покупка вписывается в твои цели.'],['Полезно и по плану','Нормально','Иногда можно','Не очень полезно','Совсем не вписывается']),
- q('Не пожалеешь ли ты потом?',['Скорее всего, ты пожалеешь.','Ты не уверен(а), что будешь доволен(на).','Ты точно будешь доволен(на).'],['Нет, буду доволен(на)','Скорее нет','Не знаю','Скорее да','Точно пожалею'])
-];
-const FOODX=[
- q('Ты планировал(а) эту покупку заранее?',['Покупка спонтанная, ты это не планировал(а).','Покупка почти не планировалась.','Покупка была в твоих планах.'],['Было в списке покупок','Планировал(а) на этой неделе','Решил(а) недавно','Увидел(а) по пути','Купил(а) бы не думая'],{soft:1}),
- q('Ты съешь всё или часть пропадёт?',['Скорее всего, часть еды пропадёт.','Часть еды может остаться.','Ты съешь всё.'],['Съем всё','Съем почти всё','Съем половину','Часть выброшу','Скорее выброшу']),
- q('Когда ты ел(а) в последний раз?',['Ты недавно ел(а): это скорее перекус от скуки.','С последнего приёма еды прошло немного времени.','С последнего приёма еды прошло много времени.'],['Больше 5 часов назад','4–5 часов назад','2–3 часа назад','Около часа назад','Только что'],{soft:1})
-];
-const SHORT=[0,1,2,4,8,13];
-function setQs(cb){
-  const c=st.cat,own=c==='Еда'||CAT[c];
-  let l=c==='Еда'?[...FOOD,...FOODX,Q[5],Q[10],Q[11],Q[12]]:CAT[c]?[Q[0],Q[4],...CAT[c],Q[1],Q[3],Q[5],Q[13],Q[8],Q[11],Q[12]]:Q;
-  const short=st.price>0&&st.price<1500;
-  if(short)l=own?l.slice(0,6):SHORT.map(i=>Q[i]);
-  st.qs=l;
-  if(short)bot('Сумма небольшая, поэтому спрошу покороче: '+l.length+' вопросов.',cb);else cb();
+ 'Одежда':['Она подходит минимум к трём вещам из моего шкафа.','Я {примерил|примерила} её или точно знаю свой размер.','Её можно носить дольше одного сезона.'],
+ 'Техника':['Я читал{|а} отзывы людей, которые пользуются ею дольше месяца.','Мне нужны её главные функции, а не все подряд.','На неё есть гарантия, и я знаю, куда нести при поломке.'],
+ 'Для дома':['Я знаю, куда её поставлю или повешу.','Ею будут пользоваться не только я один.','Я {измерил|измерила} место, и она точно подойдёт по размеру.'],
+ 'Развлечения':['Я сыграю в это или схожу на это в ближайший месяц.','Я не куплю то же самое бесплатно или дешевле.','У меня уже есть, во что играть или что смотреть, и эта покупка не забьёт время.'],
+ 'Еда':['Я голоден по-настоящему, а не просто скучаю.','Я съем это до того, как оно испортится.','Дома нет похожего, что можно съесть вместо этого.'],
+ 'Другое':['Я могу объяснить в одном предложении, зачем это мне.','Я знаю, где это можно будет перепродать или вернуть.','Покупка не сдвигает мои большие цели.']
+};
+let st={v:'home'};
+
+function setTheme(){
+ const d=S.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+ document.documentElement.dataset.theme=d;
 }
-function startFlow(cat,pre){
-  st={cat:cat||'Другое',item:'',price:0,i:-1,score:0,reasons:[],hard:false,soft:false,qs:[],from:pre?pre.date:null};
-  $('chat').innerHTML='';$('answer').innerHTML='';
-  go('chat');
-  if(pre){st.item=pre.item;st.price=pre.price||0;return bot('Вернёмся к покупке «'+pre.item+'». Отвечай честно, как чувствуешь сейчас.',()=>setQs(next))}
-  bot('Что ты хочешь купить?'+(cat?` (категория: ${cat})`:''),()=>askText('Например, наушники',v=>{st.item=v;me(v);askPrice()}));
+function nav(){
+ const tabs=[['home','Проверка'],['hist','История'],['me','Профиль']];
+ document.getElementById('nav').innerHTML=tabs.map(([k,n])=>`<button class="${(st.v===k||(k==='home'&&['quiz','res'].includes(st.v)))?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
 }
-function bot(text,cb){
-  const d=document.createElement('div');d.className='msg bot dots';d.innerHTML='<i></i><i></i><i></i>';
-  $('chat').appendChild(d);scroll();
-  setTimeout(()=>{d.className='msg bot';d.textContent=text;scroll();cb&&cb()},450);
-}
-function me(t){const d=document.createElement('div');d.className='msg me';d.textContent=t;$('chat').appendChild(d);$('answer').innerHTML='';scroll()}
-function scroll(){const m=document.querySelector('main');setTimeout(()=>m.scrollTop=m.scrollHeight,30)}
-function askText(ph,fn,num){
-  $('answer').innerHTML=`<div class="inp"><input id="ti" placeholder="${ph}" ${num?'type="number" inputmode="numeric"':''}><button id="tb">➤</button></div>`;
-  const send=()=>{const v=$('ti').value.trim();if(v)fn(v)};
-  $('tb').onclick=send;$('ti').onkeydown=e=>{if(e.key==='Enter')send()};
-  $('ti').focus();scroll();
-}
-function askPrice(){bot('Сколько это стоит, ₽?',()=>askText('Например, 5000',v=>{st.price=+v||0;me(fmt(st.price));setQs(next)},true))}
-function next(){
-  st.i++;
-  if(st.i>=st.qs.length)return finish();
-  const q=st.qs[st.i];
-  bot(`Вопрос ${st.i+1} из ${st.qs.length}. ${q.t}`,()=>{
-    const idx=q.o.map((_,k)=>k).sort(()=>Math.random()-.5);
-    $('answer').innerHTML='<div class="opts">'+idx.map(k=>`<button class="opt" data-k="${k}">${q.o[k][0]}</button>`).join('')+'</div>';
-    $('answer').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-      const o=q.o[+b.dataset.k],v=o[1];me(o[0]);
-      st.score+=v;st.reasons.push({s:v,t:q.r[v<=1?0:v===2?1:2]});
-      if(q.hard&&v===0)st.hard=true;
-      if(q.soft&&v<=1)st.soft=true;
-      next();
-    });scroll();
-  });
+function go(v){st={v};render()}
+function render(){
+ setTheme();nav();
+ const a=document.getElementById('app');
+ ({home,quiz,res,hist,me})[st.v](a);
+ window.scrollTo(0,0);
 }
 
-/* ---------- результат ---------- */
-function finish(){
-  const max=st.qs.length*4,p=st.score/max;
-  let k,title,sub;
-  if(st.hard||p<.5){k='bad';title='В этой покупке ты не нуждаешься';sub='Сейчас это не лучший вариант, потому что:'}
-  else if(p<.75||st.soft){k='warn';title='Лучше подожди с покупкой';sub='Есть сомнения, поэтому:'}
-  else{k='ok';title='Эта покупка стоит своих денег';sub='Всё сходится, потому что:'}
-  const status={bad:'Не стоит',warn:'Отложено',ok:'Стоит'}[k];
-  const goal=store.get('goal',null);
-  let advice;
-  if(k==='ok')advice='Можно покупать. Сравни цены в двух-трёх магазинах и бери без спешки.';
-  else if(k==='warn')advice=`Отложи на 3 дня${st.price?` и не трать ${fmt(st.price)} сразу`:''}. Если желание останется, возвращайся и пройди вопросы заново.`;
-  else advice=`Лучше отложить${st.price?' '+fmt(st.price):' эти деньги'}${goal&&goal.name?` на цель «${goal.name}»`:' и вернуться к идее через пару месяцев'}.${goal&&goal.target&&st.price?' После «Понятно» эта сумма добавится в твою цель.':''}`;
-  const wage=store.get('wage',0);let hrs='';
-  if(wage&&st.price){const h=st.price/wage;const t=h<1?Math.max(1,Math.round(h*60))+' мин':h<=16?(Math.round(h*10)/10)+' ч':(Math.round(h/8*10)/10)+' рабочих дней';hrs=`<div style="margin-top:8px;font-weight:800">⏱ Это примерно ${t} твоей работы</div>`}
-  const icon={g:'✓',a:'!',r:'✕'};
-  const srt=[...st.reasons].sort((x,y)=>x.s-y.s);
-  const shown=(k==='ok'?[...srt.slice(-3).reverse(),...srt.filter(x=>x.s<=2).slice(0,1)]:[...srt.slice(0,3),srt[srt.length-1]]).filter((x,i,a)=>a.indexOf(x)===i);
-  const cl=v=>v<=1?'r':v===2?'a':'g';
-  const robot=ROBOT.replace('width="44" height="44"','width="64" height="64"');
-  $('s-result').innerHTML=`
-   <div class="res-top ${k}"><div class="robot">${robot}</div><h2>${title}</h2><div class="mute">${esc(st.item)}${st.price?' · '+fmt(st.price):''}</div><div class="mute" style="margin-top:4px">Оценка: ${st.score} из ${max}</div>${hrs}</div>
-   <div class="mute" style="font-weight:800">${sub}</div>
-   <div class="reasons card">${shown.map(r=>`<div><span class="ic ${cl(r.s)}">${icon[cl(r.s)]}</span><span>${r.t}</span></div>`).join('')}</div>
-   <div class="advice ${k==='ok'?'':'warn'}" style="${k==='ok'?'':'background:var(--amber-s)'}">🌱 ${advice}</div>
-   <button class="btn" onclick="saveResult('${status}')">Понятно</button>
-   <button class="btn ghost" onclick="startFlow('${st.cat}')">Посмотреть другие варианты</button>`;
-  go('result');
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+function home(a){
+ if(!S.g){
+  a.innerHTML=`<h1>Worthy</h1><p class="mut" style="margin-top:10px">Скажи, как к тебе обращаться. Вопросы будут звучать под тебя.</p>
+  <div class="gender"><button onclick="setG('m')">Парень</button><button onclick="setG('f')">Девушка</button></div>`;
+  return;
+ }
+ const d=st.draft||{name:'',price:'',cat:'Одежда'};
+ a.innerHTML=`<h1>Стоит ли это покупать?</h1>
+ <p class="mut" style="margin-top:10px">Ответь на 15 коротких вопросов. В конце получишь вердикт.</p>
+ <label for="nm">Что хочешь купить</label><input id="nm" type="text" value="${esc(d.name)}" placeholder="Например, кроссовки">
+ <label for="pr">Сколько стоит, ₽</label><input id="pr" type="number" inputmode="numeric" value="${esc(d.price)}" placeholder="0">
+ <label>Что это</label><div class="row" id="cats">${Object.keys(CAT).map(c=>`<button class="chip ${c===d.cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div>
+ <button class="go" id="start">Начать</button>`;
+ const read=()=>({name:nm.value.trim(),price:pr.value,cat:(document.querySelector('.chip.on')||{}).dataset.c});
+ cats.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;st.draft={...read(),cat:b.dataset.c};home(a)};
+ start.onclick=()=>{
+  const r=read();
+  if(!r.name||!(+r.price>0)){(r.name?pr:nm).focus();return}
+  const qs=[...BASE,...CAT[r.cat].map(t=>({t}))];
+  st={v:'quiz',item:r,qs,i:0,ans:qs.map(()=>2)};render();
+ };
 }
-function addSaved(price){
-  const g=store.get('goal',null);
-  if(g&&g.target){g.saved=Math.min(g.target,(+g.saved||0)+price);store.set('goal',g);return true}
-  return false;
-}
-function saveResult(status){
-  const h=store.get('history',[]);
-  let saved=false;
-  if(st.from)h.forEach(x=>{if(x.date===st.from)x.done=true});
-  if(status==='Не стоит'&&st.price)saved=addSaved(st.price);
-  h.unshift({item:st.item,price:st.price,cat:st.cat,status,saved,date:new Date().toISOString()});
-  store.set('history',h.slice(0,100));
-  if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
-  go('history');
-}
+function setG(g){S.g=g;save();render()}
 
-/* ---------- история ---------- */
-let filter='Все';
-const CATE={'Одежда':'👟','Техника':'💻','Для дома':'🏠','Развлечения':'🎮','Еда':'🍔','Другое':'🛍️'};
-function renderHistory(){
-  $('tabs').innerHTML=['Все','Стоит','Отложено','Не стоит'].map(t=>`<button class="tab ${t===filter?'on':''}" onclick="filter='${t}';renderHistory()">${t}</button>`).join('');
-  const h=store.get('history',[]).filter(x=>!x.done&&(filter==='Все'||x.status===filter));
-  const cls={'Стоит':'ok','Отложено':'warn','Не стоит':'bad'};
-  $('hlist').innerHTML=h.length?h.map(x=>{
-    const d=new Date(x.date).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
-    return `<div class="row"><div class="e">${CATE[x.cat]||'🛍️'}</div><div class="t">${esc(x.item)}<small>${d}${x.price?' · '+fmt(x.price):''}${x.saved?' · в копилку':''}</small></div><span class="badge ${cls[x.status]} ${cls[x.status]}">${x.status}</span></div>`}).join('')
-   :'<div class="empty">Пока пусто. Пройди первую оценку, и она появится здесь.</div>';
-}
-function dayw(n){return n%10===1&&n%100!==11?'день':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'дня':'дней'}
-function streak(){
-  const key=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
-  const days=new Set(store.get('history',[]).map(x=>key(new Date(x.date))));
-  const c=new Date();if(!days.has(key(c)))c.setDate(c.getDate()-1);
-  let n=0;while(days.has(key(c))){n++;c.setDate(c.getDate()-1)}
-  return n;
-}
-function renderHome(){
-  const now=Date.now();
-  const due=store.get('history',[]).filter(x=>x.status==='Отложено'&&!x.done&&now-new Date(x.date)>3*864e5);
-  $('due').innerHTML=due.length?'<div class="card" style="margin-bottom:12px"><b>⏳ Пора вернуться</b><div class="mute" style="margin:4px 0 8px">Эти покупки ты откладывал(а) больше 3 дней назад</div>'+due.map(x=>`<div class="row"><div class="e">${CATE[x.cat]||'🛍️'}</div><div class="t">${esc(x.item)}<small>${x.price?fmt(x.price):''}</small></div><button class="badge" style="border:0;cursor:pointer;background:var(--green-s);color:var(--green)" onclick="redo('${x.date}')">Заново</button><button class="badge" style="border:0;cursor:pointer;background:var(--red-s);color:var(--red)" onclick="drop('${x.date}')">Не надо</button></div>`).join('')+'</div>':'';
-  const n=streak();$('streak').textContent=n?'🔥 Серия оценок: '+n+' '+dayw(n):'';
-}
-function redo(date){const x=store.get('history',[]).find(y=>y.date===date);if(x)startFlow(x.cat,x)}
-function drop(date){
-  const h=store.get('history',[]),x=h.find(y=>y.date===date);
-  if(x){x.status='Не стоит';if(x.price)x.saved=addSaved(x.price);store.set('history',h)}
-  renderHome();
-}
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-
-/* ---------- профиль ---------- */
-function renderProfile(){
-  const g=store.get('goal',null);
-  $('streak2').textContent=streak()+' '+dayw(streak());
-  $('g-wage').value=store.get('wage','')||'';
-  $('saved-total').textContent=fmt(store.get('history',[]).filter(x=>x.status==='Не стоит').reduce((a,x)=>a+(+x.price||0),0));
-  if(g&&g.target){
-    const p=Math.min(100,Math.round(g.saved/g.target*100));
-    $('gname').textContent='Накопить на '+g.name;$('gsum').textContent=fmt(g.saved)+' из '+fmt(g.target);
-    $('ring').style.setProperty('--p',p);$('pct').textContent=p+'%';$('gbar').style.width=p+'%';
-    $('g-name').value=g.name;$('g-target').value=g.target;$('g-saved').value=g.saved;
+function branch(){
+ const q=st.qs[st.i],a=st.ans[st.i];
+ while(st.qs[st.i+1]&&st.qs[st.i+1].from===q.id){st.qs.splice(st.i+1,1);st.ans.splice(st.i+1,1)}
+ let k=0;
+ (q.br||[]).forEach((b,j)=>{
+  if((b.w==='low'&&a<=1)||(b.w==='high'&&a>=3)){
+   st.qs.splice(st.i+1+k,0,{id:q.id+'_b'+j,from:q.id,t:b.t,rev:b.rev});
+   st.ans.splice(st.i+1+k,0,2);k++;
   }
+ });
 }
-function saveGoal(){
-  const w=+$('g-wage').value;if(w>0)store.set('wage',w);
-  const name=$('g-name').value.trim(),target=+$('g-target').value,saved=+$('g-saved').value||0;
-  if(!name||!target)return;
-  store.set('goal',{name,target,saved});renderProfile();
-  if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
+function quiz(a){
+ const q=st.qs[st.i],n=st.qs.length,v=st.ans[st.i];
+ a.innerHTML=`<div class="mut">${q.from?'Уточняющий вопрос':'Вопрос '+(st.i+1)+' из '+n}</div>
+ <div class="bar"><i style="width:${(st.i/n)*100}%"></i></div>
+ <p class="q">${esc(T(q.t))}</p>
+ <div class="val" id="vl">${LAB[v]}</div>
+ <input type="range" id="sl" min="0" max="4" step="1" value="${v}" aria-label="Степень согласия">
+ <div class="ends"><span>Нет</span><span>Да</span></div>
+ <button class="go" id="nx">${st.i===n-1?'Узнать вердикт':'Дальше'}</button>
+ ${st.i?'<button class="go alt" id="bk" style="box-shadow:none;margin-top:12px">Назад</button>':''}`;
+ const paint=()=>{sl.style.setProperty('--p',(sl.value*25)+'%');vl.textContent=LAB[sl.value]};
+ sl.oninput=()=>{st.ans[st.i]=+sl.value;paint();try{tg&&tg.HapticFeedback.selectionChanged()}catch(e){}};
+ paint();
+ nx.onclick=()=>{branch();st.i<st.qs.length-1?(st.i++,render()):finish()};
+ if(window.bk)bk.onclick=()=>{st.i--;render()};
 }
-function applyTheme(t){
-  document.documentElement.dataset.theme=t;
-  const b=$('theme-btn');if(b)b.textContent=t==='dark'?'🌙 Ночная':'☀️ Дневная';
-  try{if(tg){const c=t==='dark'?'#0E1424':'#F3F7FF';tg.setHeaderColor&&tg.setHeaderColor(c);tg.setBackgroundColor&&tg.setBackgroundColor(c)}}catch(e){}
+
+function finish(){
+ const {qs,ans,item}=st;
+ let sum=0;qs.forEach((q,i)=>sum+=q.rev===0?4-ans[i]:ans[i]);
+ const pct=Math.round(sum/(qs.length*4)*100);
+ let v=pct>=68?'buy':pct>=45?'wait':'no',why='';
+ qs.forEach((q,i)=>{
+  const a=q.rev===0?4-ans[i]:ans[i];
+  if(q.f==='money'&&a<=1){v='no';why='Денег на это нет. Это важнее любого балла.'}
+  if(q.f==='imp'&&a<=1&&v==='buy'){v='wait';why=why||'Желание слишком свежее. Дай ему пару дней.'}
+ });
+ const mi=qs.findIndex(q=>q.f==='money'),mb=qs.findIndex(q=>q.id==='money_b0');
+ if(v==='no'&&pct>=30&&ans[mi]<=1&&mb>-1&&ans[mb]>=3){v='wait';why='Сейчас денег нет, но накопить реально. Отложи покупку и вернись, когда нужная сумма будет.'}
+ const L=qs.map((q,i)=>({t:T(q.t),a:q.rev===0?4-ans[i]:ans[i],l:LAB[ans[i]]}));
+ const pros=L.filter(x=>x.a>=3).sort((x,y)=>y.a-x.a).slice(0,3),cons=L.filter(x=>x.a<=1).sort((x,y)=>x.a-y.a).slice(0,3);
+ S.hist.unshift({n:item.name,p:+item.price,c:item.cat,v,pct,d:Date.now()});
+ S.hist=S.hist.slice(0,100);save();
+ st={v:'res',item,v2:v,pct,why,pros,cons};render();
 }
-function toggleTheme(){
-  const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
-  store.set('theme',t);applyTheme(t);
+function res(a){
+ const {item,v2:v,pct,why,pros,cons}=st;
+ const sum2={buy:'Почему стоит: покупка опирается на реальную потребность и твои возможности, слабых мест мало.',wait:'Почему стоит подождать: есть и сильные, и слабые стороны, решение пока не созрело.',no:'Почему не стоит: слабых мест больше, чем причин покупать.'};
+ const lst=(arr,h)=>arr.length?`<hr class="dash"><div class="mut" style="margin-bottom:4px">${h}</div>${arr.map(x=>`<div class="li"><span>${esc(x.t)}</span><b style="white-space:nowrap">${x.l}</b></div>`).join('')}`:'';
+ const W={buy:['Купить','v-buy','Покупка выглядит осознанной. Бери.'],wait:['Отложить','v-wait','Не горит. Вернись к этому через несколько дней и ответь ещё раз.'],no:['Не покупать','v-no','Лучше оставить эти деньги себе.']}[v];
+ const hrs=S.rate>0?`<div class="li"><span>Это часов работы</span><b>${(item.price/S.rate).toFixed(1)} ч</b></div>`:'';
+ const saved=v==='no'?`<div class="li"><span>Добавлено в копилку</span><b>${money(item.price)}</b></div>`:'';
+ a.innerHTML=`<div class="slip">
+  <div class="mut">Чек</div>
+  <h2 style="margin-top:4px">${esc(item.name)}</h2>
+  <hr class="dash">
+  <div class="li"><span>Цена</span><b>${money(item.price)}</b></div>
+  <div class="li"><span>Осознанность</span><b>${pct}%</b></div>${hrs}${saved}
+  <div class="stamp ${W[1]}">${W[0]}</div>
+  <p>${esc(W[2])}</p>
+  <hr class="dash"><div class="d" style="font-size:14px;margin-bottom:6px">Почему так</div>
+  <p>${why?esc(why)+' ':''}${sum2[v]}</p>
+  ${lst(pros,'Что говорит «за»')}${lst(cons,'Что говорит «против»')}</div>
+ <button class="go" onclick="go('home')">Проверить ещё</button>`;
+ try{tg&&tg.HapticFeedback.notificationOccurred(v==='buy'?'success':'warning')}catch(e){}
 }
-applyTheme(store.get('theme','light'));
-renderHome();
+
+function hist(a){
+ const N={buy:['Купить','v-buy'],wait:['Отложить','v-wait'],no:['Не покупать','v-no']};
+ a.innerHTML=`<h1>История</h1><div style="margin-top:14px">${S.hist.length?S.hist.map(h=>`<div class="li"><span><b>${esc(h.n)}</b><br><span class="mut">${money(h.p)}, ${h.c}, ${new Date(h.d).toLocaleDateString('ru-RU')}</span></span><b class="${N[h.v][1]}">${N[h.v][0]}</b></div>`).join(''):'<p class="mut">Здесь пока пусто. Проверь первую покупку, и она появится в списке.</p>'}</div>`;
+}
+
+function me(a){
+ const saved=S.hist.filter(h=>h.v==='no').reduce((s,h)=>s+h.p,0);
+ const pr=S.goal>0?Math.min(100,saved/S.goal*100):0;
+ a.innerHTML=`<h1>Профиль</h1>
+ <label>Пол</label><div class="row"><button class="chip ${S.g==='m'?'on':''}" onclick="setG('m')">Парень</button><button class="chip ${S.g==='f'?'on':''}" onclick="setG('f')">Девушка</button></div>
+ <label for="gl">Цель накопления, ₽</label><input id="gl" type="number" inputmode="numeric" value="${S.goal||''}" placeholder="0">
+ <div class="bar" style="margin:12px 0 4px"><i style="width:${pr}%"></i></div>
+ <div class="mut">Сэкономлено на отказах: ${money(saved)}</div>
+ <label for="rt">Сколько ты получаешь в час, ₽</label><input id="rt" type="number" inputmode="numeric" value="${S.rate||''}" placeholder="Необязательно">
+ <p class="mut" style="margin-top:6px">Если заполнить, цену покупки покажем в часах работы.</p>
+ <label>Тема</label><div class="row"><button class="chip ${document.documentElement.dataset.theme==='light'?'on':''}" onclick="th('light')">День</button><button class="chip ${document.documentElement.dataset.theme==='dark'?'on':''}" onclick="th('dark')">Ночь</button></div>
+ <button class="go alt" style="box-shadow:none" onclick="clr()">Очистить историю</button>`;
+ gl.onchange=()=>{S.goal=+gl.value||0;save();me(a)};
+ rt.onchange=()=>{S.rate=+rt.value||0;save()};
+}
+function th(t){S.theme=t;save();render()}
+function clr(){if(confirm('Удалить всю историю?')){S.hist=[];save();render()}}
+render();
 </script>
 </body>
 </html>
