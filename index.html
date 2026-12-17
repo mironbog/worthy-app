@@ -136,9 +136,11 @@ function home(a){
 }
 function setG(g){S.g=g;save();render()}
 
+const BRANCHES=false; /* true = включить уточняющие вопросы */
 function branch(){
+ if(!BRANCHES)return;
  const q=st.qs[st.i],a=st.ans[st.i];
- while(st.qs[st.i+1]&&st.qs[st.i+1].from===q.id){st.qs.splice(st.i+1,1);st.ans.splice(st.i+1,1)}
+ while(q.id&&st.qs[st.i+1]&&st.qs[st.i+1].from===q.id){st.qs.splice(st.i+1,1);st.ans.splice(st.i+1,1)}
  let k=0;
  (q.br||[]).forEach((b,j)=>{
   if((b.w==='low'&&a<=1)||(b.w==='high'&&a>=3)){
